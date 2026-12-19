@@ -13,7 +13,7 @@ npx qa-guardian check --baseline --json
 
 The first command creates `.qa-guardian-baseline.json` in the working directory. It refuses to overwrite an existing baseline. A complete run with findings can save a baseline and exit 1. Execution errors and known incomplete coverage prevent baseline capture. Review the file before sharing or committing it.
 
-The second command reruns all configured checks, including previously failing URLs, endpoints, and rules. It reports findings that are new, resolved, unchanged, or unverified. An unverified finding is absent from the current run, but a known coverage gap prevented verification. Look for skipped checks or scope changes before treating a baseline finding as fixed.
+The second command reruns all configured checks, including previously failing URLs, endpoints, and rules. It reports findings that are new, resolved, unchanged, or unverified. The terminal report lists each resolved finding by check, URL when available, and rule or message. An unverified finding is absent from the current run, but a known coverage gap prevented verification. Look for skipped checks or scope changes before treating a baseline finding as fixed.
 
 | Exit code in comparison mode | Meaning |
 | --- | --- |

@@ -112,6 +112,17 @@ test('fingerprints remain stable across message changes and classify incomplete 
   assert.equal(diff.regression.new.length, 1)
 })
 
+test('terminal baseline comparisons identify resolved findings', () => {
+  const before = report([result('accessibility', 'fail', start, 'Images must have alternate text', {
+    url: baseUrl + '/workshop',
+    rule: 'image-alt',
+  })], 'error')
+  const after = compareBaseline(report([], 'error'), before.results, 'error')
+  assert.match(formatTerminal(after), /Resolved accessibility http:\/\/localhost:3000\/workshop image-alt/)
+  assert.equal(after.exitCode, 0)
+  assert.equal(JSON.parse(formatJson(after)).regression.resolved[0].rule, 'image-alt')
+})
+
 test('baseline scope ignores threshold and route order but detects configured coverage changes', () => {
   const get = options => baselineScope(validateConfig({ baseUrl, ...options }))
   assert.equal(get({ routes: ['/a', '/b'] }), get({ routes: ['/b', '/a'], failOn: 'warning' }))
