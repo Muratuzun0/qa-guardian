@@ -49,6 +49,8 @@ function fingerprint(item: Result): string {
   ])).digest('hex')
 }
 
+const terminalControls = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu
+
 export function report(results: Result[], failOn: 'warning' | 'error', secrets: string[] = []): Report {
   const summary = { pass: 0, fail: 0, skipped: 0, error: 0 }
   let exitCode = 0
@@ -59,7 +61,7 @@ export function report(results: Result[], failOn: 'warning' | 'error', secrets: 
   }
   const redact = (value: string, limit = 1024) => {
     for (const secret of secrets) value = value.replaceAll(secret, '[redacted]')
-    return value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu, ' ').slice(0, limit)
+    return value.replace(terminalControls, ' ').slice(0, limit)
   }
   return {
     schemaVersion: 1,
@@ -99,6 +101,10 @@ export function formatTerminal(output: Report): string {
     const { new: added, resolved, unchanged, unverified } = output.regression
     lines.push(`Regression Guard found ${added.length} new, ${resolved.length} resolved, ${unchanged.length} unchanged and ${unverified.length} unverified issues.`)
     for (const item of added) lines.push(`  New ${item.check}${item.url ? ' ' + item.url : ''} ${item.rule ?? item.message}`)
+    for (const item of resolved) {
+      const route = item.url ? ' ' + item.url : ''
+      lines.push(`  Resolved ${item.check}${route} ${item.rule ?? item.message}`.replace(terminalControls, ' '))
+    }
   }
   if (output.baselineSaved) lines.push('Saved .qa-guardian-baseline.json.')
   const { pass, fail, skipped, error } = output.summary
